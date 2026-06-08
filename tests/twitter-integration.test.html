@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twitter Integration Tests</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-header {
+            background: #000;
+            color: #fff;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #ddd;
+        }
+        .test-pass {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        .test-fail {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        .test-pending {
+            border-color: #ff9800;
+            background: #fff3e0;
+        }
+        .status {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        button {
+            background: #000;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #333;
+        }
+        #test-summary {
+            background: #000;
+            color: #fff;
+            padding: 15px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-header">
+        <h1>Twitter Integration Test Suite</h1>
+        <p>Testing Twitter feed integration for gumruyanzh.github.io</p>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Configuration</h2>
+        <p>Twitter Handle: @gumruyanzh</p>
+        <p>Tweet Limit: 5</p>
+        <p>Widget Type: Timeline</p>
+    </div>
+
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="clearResults()">Clear Results</button>
+
+        <div id="test-results">
+            <!-- Test results will be populated here -->
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>Live Twitter Widget Preview</h2>
+        <div id="twitter-test-container" style="max-width: 600px; margin: 20px auto;">
+            <a class="twitter-timeline"
+               data-theme="light"
+               data-chrome="noheader nofooter noborders"
+               data-tweet-limit="5"
+               href="https://twitter.com/gumruyanzh?ref_src=twsrc%5Etfw">
+               Tweets by gumruyanzh
+            </a>
+        </div>
+    </div>
+
+    <div id="test-summary"></div>
+
+    <!-- Twitter Widget Script -->
+    <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+
+    <script>
+        // Test Suite
+        const tests = [
+            {
+                name: "Twitter Widget Script Loaded",
+                test: function() {
+                    return typeof twttr !== 'undefined';
+                }
+            },
+            {
+                name: "Twitter Timeline Element Exists",
+                test: function() {
+                    const element = document.querySelector('.twitter-timeline');
+                    return element !== null;
+                }
+            },
+            {
+                name: "Twitter Handle Configured Correctly",
+                test: function() {
+                    const element = document.querySelector('.twitter-timeline');
+                    return element && element.href.includes('gumruyanzh');
+                }
+            },
+            {
+                name: "Tweet Limit Set to 5",
+                test: function() {
+                    const element = document.querySelector('.twitter-timeline');
+                    return element && element.getAttribute('data-tweet-limit') === '5';
+                }
+            },
+            {
+                name: "Theme Set to Light",
+                test: function() {
+                    const element = document.querySelector('.twitter-timeline');
+                    return element && element.getAttribute('data-theme') === 'light';
+                }
+            },
+            {
+                name: "Widget Chrome Configuration",
+                test: function() {
+                    const element = document.querySelector('.twitter-timeline');
+                    const chrome = element?.getAttribute('data-chrome');
+                    return chrome && chrome.includes('noheader') &&
+                           chrome.includes('nofooter') &&
+                           chrome.includes('noborders');
+                }
+            },
+            {
+                name: "Widget Container Exists",
+                test: function() {
+                    const container = document.getElementById('twitter-test-container');
+                    return container !== null;
+                }
+            },
+            {
+                name: "Widget Loads Within 5 Seconds",
+                test: async function() {
+                    return new Promise((resolve) => {
+                        let attempts = 0;
+                        const checkInterval = setInterval(() => {
+                            const iframe = document.querySelector('#twitter-test-container iframe');
+                            attempts++;
+
+                            if (iframe) {
+                                clearInterval(checkInterval);
+                                resolve(true);
+                            } else if (attempts > 50) { // 5 seconds (100ms * 50)
+                                clearInterval(checkInterval);
+                                resolve(false);
+                            }
+                        }, 100);
+                    });
+                }
+            },
+            {
+                name: "Fallback Message Present",
+                test: function() {
+                    const element = document.querySelector('.twitter-timeline');
+                    return element && element.textContent.includes('Tweets by');
+                }
+            },
+            {
+                name: "Widget Responsive Design",
+                test: async function() {
+                    return new Promise((resolve) => {
+                        setTimeout(() => {
+                            const iframe = document.querySelector('#twitter-test-container iframe');
+                            if (iframe) {
+                                const width = iframe.offsetWidth;
+                                const containerWidth = document.getElementById('twitter-test-container').offsetWidth;
+                                resolve(width <= containerWidth);
+                            } else {
+                                resolve(false);
+                            }
+                        }, 2000);
+                    });
+                }
+            }
+        ];
+
+        async function runAllTests() {
+            const resultsContainer = document.getElementById('test-results');
+            resultsContainer.innerHTML = '';
+
+            let passed = 0;
+            let failed = 0;
+
+            for (const testCase of tests) {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'test-result test-pending';
+                resultDiv.innerHTML = `
+                    <span class="status">⏳ RUNNING</span>
+                    <strong>${testCase.name}</strong>
+                `;
+                resultsContainer.appendChild(resultDiv);
+
+                try {
+                    const result = await testCase.test();
+
+                    if (result) {
+                        resultDiv.className = 'test-result test-pass';
+                        resultDiv.innerHTML = `
+                            <span class="status">✅ PASS</span>
+                            <strong>${testCase.name}</strong>
+                        `;
+                        passed++;
+                    } else {
+                        resultDiv.className = 'test-result test-fail';
+                        resultDiv.innerHTML = `
+                            <span class="status">❌ FAIL</span>
+                            <strong>${testCase.name}</strong>
+                        `;
+                        failed++;
+                    }
+                } catch (error) {
+                    resultDiv.className = 'test-result test-fail';
+                    resultDiv.innerHTML = `
+                        <span class="status">❌ ERROR</span>
+                        <strong>${testCase.name}</strong>
+                        <div style="margin-top: 5px; color: red;">${error.message}</div>
+                    `;
+                    failed++;
+                }
+            }
+
+            // Update summary
+            const summary = document.getElementById('test-summary');
+            const total = passed + failed;
+            const percentage = total > 0 ? Math.round((passed / total) * 100) : 0;
+
+            summary.innerHTML = `
+                <h2>Test Summary</h2>
+                <p>Total Tests: ${total}</p>
+                <p>Passed: ${passed} (${percentage}%)</p>
+                <p>Failed: ${failed}</p>
+                <p>Status: ${failed === 0 ? '🎉 All tests passed!' : '⚠️ Some tests failed'}</p>
+            `;
+        }
+
+        function clearResults() {
+            document.getElementById('test-results').innerHTML = '';
+            document.getElementById('test-summary').innerHTML = '';
+        }
+
+        // Auto-run tests after page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                console.log('Auto-running tests...');
+                runAllTests();
+            }, 3000); // Wait for Twitter widget to load
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "gumruyanzh-portfolio",
+  "version": "1.0.0",
+  "description": "Portfolio website for Zhirayr Gumruyan",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:e2e",
+    "test:unit": "open tests/twitter-integration.test.html",
+    "test:e2e": "cypress run",
+    "test:e2e:open": "cypress open",
+    "serve": "python3 -m http.server 8000",
+    "dev": "npm run serve"
+  },
+  "devDependencies": {
+    "cypress": "^13.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gumruyanzh/gumruyanzh.github.io.git"
+  },
+  "author": "Zhirayr Gumruyan",
+  "license": "MIT"
+}
