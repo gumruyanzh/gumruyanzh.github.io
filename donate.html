@@ -112,7 +112,7 @@
                     <label for="custom-amount">Enter custom amount:</label>
                     <div class="custom-amount-input">
                         <span class="currency-symbol">$</span>
-                        <input type="number" id="custom-amount" name="custom_amount" min="1" max="5500" placeholder="0">
+                        <input type="number" id="custom-amount" name="custom_amount" min="1" max="3500" placeholder="0">
                     </div>
                 </div>
                 <div class="recurring-toggle">
@@ -122,8 +122,11 @@
                         <span>Make this a monthly donation</span>
                     </label>
                 </div>
-                <a href="https://donate.stripe.com/placeholder" class="btn btn-donate btn-large donate-submit" id="donate-btn">Donate $50</a>
-                <p class="donate-note">Contribution limits: $5,500 per individual per election. Contributions are not tax-deductible.</p>
+                <a href="https://donate.stripe.com/placeholder" class="btn btn-donate btn-large donate-submit donate-disabled" id="donate-btn" aria-disabled="true" onclick="return false;">Donations Open Soon</a>
+                <p class="donate-note">Contribution limits: $3,500 per individual per election (federal U.S. House, 2025-2026 cycle; biennially adjusted by the FEC). Contributions are not tax-deductible.</p>
+                <div class="legal-content" style="background:#fff4e5;border-left:4px solid #d97706;padding:1rem 1.25rem;border-radius:6px;margin-top:1.25rem;">
+                    <p style="margin:0;font-size:0.95rem;"><strong>Donations are not yet open.</strong> The campaign's FEC committee registration and Stripe donation processing are pending. The donate button will go live once the committee is registered with the Federal Election Commission and all legal disclosures have been reviewed by FEC compliance counsel. Sign up for the <a href="/volunteer.html">campaign newsletter</a> to be notified when donations open.</p>
+                </div>
             </div>
         </div>
     </section>
