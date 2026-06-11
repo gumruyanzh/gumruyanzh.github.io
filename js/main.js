@@ -138,14 +138,14 @@
   }
 
   /* ================================================================== */
-  /*  3. COUNTDOWN TIMER – Primary Election June 2, 2026 PT            */
+  /*  3. COUNTDOWN TIMER - Primary Election March 7, 2028 PT           */
   /* ================================================================== */
   function initCountdown() {
     var countdownEl = document.getElementById('countdown');
     if (!countdownEl) return;
 
-    // June 2, 2026 00:00:00 Pacific Time (UTC-7 PDT)
-    var targetDate = new Date('2026-06-02T00:00:00-07:00');
+    // March 7, 2028 00:00:00 Pacific Time (UTC-8 PST)
+    var targetDate = new Date('2028-03-07T00:00:00-08:00');
     var intervalId;
 
     function update() {
